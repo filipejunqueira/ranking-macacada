@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ranking-da-Macacada</title>
+<meta name="description" content="Enquete secreta da macacada: quem entra no DSN 11.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/banana.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, a meme poll for a friends' party
+   IDEA the asylum of crazy monkeys: jungle band, banana wallpaper, a spiral-eyed monkey
+   PICTURE a hand-drawn crazy monkey in the header; the ranking list is the working picture
+   COLOUR white / near-black ground, jungle green band, banana yellow accent, coral for the cut line
+   TYPE Rubik 800 display + Rubik 400/500 text
+   LAYOUT laptop: band with title, then a code gate, then one 760px column; phone: same order, sticky send bar */
+/* ===== FUNDO DO CABEÇALHO: troque a imagem só nesta linha (PNG ou SVG em assets/) ===== */
+:root{--band-pattern:url("assets/banana.svg");--band-pattern-size:64px;--band-pattern-opacity:.13}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1611);--ink:light-dark(#13221b,#ecf3ee);--mute:light-dark(#566a60,#9db3a7);--band:#0f3d2e;--bandink:#f4f8f1;--ban:#ffd23f;--banink:#2a2100;--panel:light-dark(#f3f6f2,#13241c);--line:light-dark(#dbe3dd,#25392f);--top:light-dark(#fff5cc,#2b2a10);--top2:light-dark(#fffae6,#1d2214);--coral:#e4572e;--ok:light-dark(#1d7a4c,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{position:relative;isolation:isolate;background:var(--band);color:var(--bandink);padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:24px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.monkey{width:clamp(96px,24vw,170px);height:auto;display:block;transform-origin:50% 85%;animation:wob 2.4s ease-in-out infinite}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 3s linear infinite}
+.spin.r{animation-duration:1.7s;animation-direction:reverse}
+@keyframes wob{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.monkey,.spin{animation:none}}
+.denied{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin-top:12px;padding:14px;border:3px solid var(--coral);border-radius:12px;background:light-dark(#fff1ec,#2a1410);animation:shake .5s}
+.denied svg{width:clamp(90px,26vw,130px);height:auto}
+.stamp{display:inline-block;font-weight:800;font-size:clamp(24px,6vw,34px);line-height:1;color:var(--coral);border:4px solid var(--coral);border-radius:6px;padding:4px 10px;transform:rotate(-5deg);margin-bottom:8px;letter-spacing:.02em}
+.denied p{margin:0}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@media(prefers-reduced-motion:reduce){.denied{animation:none}}
+.tag{display:inline-block;background:var(--coral);color:#fff;font-weight:700;font-size:13px;padding:3px 10px;border-radius:6px;transform:rotate(-3deg);margin-bottom:10px}
+h1{font-weight:800;font-size:clamp(32px,6vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px}
+h1 span{color:var(--ban)}
+.lead{margin:0 0 16px;max-width:60ch;color:#cfe0d6}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid #3d6b59;color:#cfe0d6;white-space:nowrap}
+.chip.ink{border-color:var(--line);color:var(--ink)}
+#code{width:100%;font:16px Rubik,sans-serif;padding:12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:10px}
+#code:focus-visible{outline:3px solid var(--ban);outline-offset:1px}
+#gform .hint{margin:10px 0 0}
+.band .link{color:var(--ban)}
+.chip.on{background:var(--ban);color:var(--banink);border-color:var(--ban);font-weight:500}
+.count{margin:12px 0 0;font-size:14px;color:#cfe0d6}
+.main{padding-block:20px 120px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.tabs{display:flex;gap:6px;margin-bottom:18px}
+.tabs button{flex:1;font:500 16px Rubik,sans-serif;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--band);color:var(--bandink);border-color:var(--band)}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.note.warn{border-color:var(--coral)}
+label.who{display:block;font-weight:500;margin-bottom:6px}
+select,textarea{font:16px Rubik,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px}
+#voter{width:100%;padding:11px;margin-bottom:6px}
+.hint{font-size:14px;color:var(--mute);margin:0 0 14px}
+ol.list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.row.t15{background:var(--top)}
+.row.t20{background:var(--top2)}
+.pos{width:4.2em;padding:8px 4px;font-weight:700;text-align:center}
+.nm{font-weight:500;overflow-wrap:anywhere}
+.pts{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.mv{display:flex;gap:4px}
+.btn{font:500 15px Rubik,sans-serif;min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:focus-visible,.tabs button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ban);outline-offset:1px}
+.ob.has{background:var(--ban);color:var(--banink);border-color:var(--ban)}
+.row textarea{grid-column:1/-1;width:100%;min-height:64px;padding:8px;resize:vertical}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--band);color:var(--bandink);padding:12px max(5vw,16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(5vw,16px,env(safe-area-inset-left,0px))}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.bar p{margin:0;font-size:14px;color:#cfe0d6;flex:1 1 220px}
+.go{font:700 16px Rubik,sans-serif;padding:12px 20px;border-radius:10px;border:0;background:var(--ban);color:var(--banink);cursor:pointer;min-height:44px}
+.go.alt{background:transparent;color:var(--bandink);border:1px solid #5d8c79}
+.go:disabled{opacity:.5;cursor:default}
+h2{font-size:24px;line-height:1.1;letter-spacing:-.01em;margin:4px 0 12px}
+.res{display:grid;gap:6px;list-style:none;margin:0;padding:0}
+.rrow{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.rrow.t15{background:var(--top)}
+.rrow.t20{background:var(--top2)}
+.rtop{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:baseline}
+.rk{font-weight:800;font-size:20px}
+.score{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.track{height:10px;border-radius:5px;background:var(--line);margin:6px 0 2px;grid-column:2/-1}
+.fill{height:100%;border-radius:5px;background:var(--ban)}
+.meta{font-size:13px;color:var(--mute);grid-column:2/-1;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.link{font:500 13px Rubik,sans-serif;background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;padding:6px 0}
+.cmts{grid-column:2/-1;margin:6px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.cmts li{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:15px;overflow-wrap:anywhere}
+.cmts b{font-weight:500}
+.cut{display:flex;align-items:center;gap:8px;color:var(--coral);font-size:13px;font-weight:500;margin:4px 0}
+.cut::before,.cut::after{content:"";flex:1;border-top:2px dashed var(--coral)}
+.adm{margin-top:22px}
+.adm li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.ok{color:var(--ok);font-weight:500}
+
+.band::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--band-pattern) 0 0/var(--band-pattern-size) repeat;opacity:var(--band-pattern-opacity);transform:rotate(0)}
+.hero-gif{display:block;width:clamp(150px,36vw,300px);height:auto;aspect-ratio:16/9;object-fit:cover;border:3px solid var(--ban);border-radius:12px;transform:rotate(2deg);background:#1a2a22}
+@media(max-width:560px){.hero{grid-template-columns:1fr}.hero-gif{width:100%;transform:none}}
+.gif{display:block;width:clamp(120px,34vw,220px);height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px}
+.success{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin:0 0 14px;padding:14px;border:3px solid var(--ban);border-radius:12px;background:var(--top)}
+.success p{margin:0}
+.ok-stamp{color:var(--ok);border-color:var(--ok);font-size:clamp(20px,5vw,28px)}
+.ok-stamp img{width:1em;height:1em;vertical-align:-.12em;margin-right:4px}
+@media(max-width:480px){.success,.denied{grid-template-columns:1fr}.gif{width:100%}}
+footer{padding:0 max(5vw,16px) 110px;text-align:center;color:var(--mute);font-size:13px}
+footer img{width:22px;height:22px;vertical-align:middle}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap hero"><div>
+<span class="tag">Batuíra Primata</span>
+<h1>Ranking-da-<span>Macacada</span></h1>
+<p class="lead">Só os 15 (no máximo 20) macacos merecedores entram no DSN 11. Ordene os 26 do 1º ao 26º: o 1º ganha 26 pontos, o último ganha 1 e fica na jaula. Ninguém vê o voto dos outros.</p>
+<p class="lead" style="font-weight:700;color:var(--ban);font-size:12px">PS: pelo amor do Macaco Tião, não votem no Skilo.</p>
+<p class="count" id="who"></p>
+</div><!-- GIF SLOT 1: cabeçalho. O macaco é um vídeo em loop (MP4/WebM, ~300 KB) feito do GIF de 4 MB.
+     Para trocar: gere macaco.mp4/.webm/-poster.jpg de novo a partir do GIF novo (ou ponha o GIF no lugar do <video>). -->
+<video class="hero-gif" autoplay muted loop playsinline preload="auto" poster="assets/macaco-poster.jpg" width="640" height="360" aria-label="Macaco viking do hospício jogando Dota">
+<source src="assets/macaco.webm" type="video/webm">
+<source src="assets/macaco.mp4" type="video/mp4">
+<img class="hero-gif" src="assets/macaco.gif" alt="Macaco viking do hospício jogando Dota">
+</video></div></header>
+
+<main class="main"><div class="wrap">
+<section id="gate">
+<form id="gform" class="note">
+<label class="who" for="code">Carteirinha do hospício (seu código)</label>
+<input id="code" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ex.: palavra-palavra-123">
+<button class="go" id="enter" type="submit">Entrar na jaula 🐒</button>
+<p class="hint" id="gmsg">O Brócoli te mandou o código. Com ele você volta e muda o voto quando quiser.</p>
+<div class="denied" id="denied" hidden role="alert">
+<!-- GIF SLOT 3: ACESSO NEGADO. O GIF vem de GIF.denied no script; o desenho abaixo é o reserva. -->
+<div id="deniedArt"><svg viewBox="0 0 160 190" aria-label="Macaco segurança de óculos escuros bloqueando a porta">
+<rect x="10" y="8" width="140" height="180" rx="6" fill="#6b4220"/><rect x="20" y="18" width="120" height="170" fill="#3a2412"/>
+<rect x="34" y="104" width="92" height="86" rx="18" fill="#1b1b1b"/>
+<text x="80" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="#ffd23f" font-family="sans-serif">SEGURANÇA</text>
+<circle cx="40" cy="70" r="16" fill="#6b4220"/><circle cx="120" cy="70" r="16" fill="#6b4220"/>
+<circle cx="80" cy="72" r="42" fill="#8b5a2b"/><ellipse cx="80" cy="86" rx="32" ry="26" fill="#f2c894"/>
+<rect x="50" y="58" width="26" height="14" rx="4" fill="#111"/><rect x="84" y="58" width="26" height="14" rx="4" fill="#111"/><rect x="74" y="62" width="12" height="4" fill="#111"/>
+<path d="M66 100q14-8 28 0" stroke="#3a1a10" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M30 132q50-18 100 0q-6 16-50 18q-44-2-50-18z" fill="#8b5a2b"/>
+<path d="M44 134q36 14 72 0" stroke="#6b4220" stroke-width="3" fill="none"/>
+</svg></div>
+<div><span class="stamp">ACESSO NEGADO</span>
+<p><b>Aqui não, macaco.</b> O segurança do Batuíra conferiu sua carteirinha e ela é falsa. Confere o código com o Brócoli e tenta de novo.</p></div>
+</div>
+</form>
+</section>
+<section id="vote" hidden></section>
+<section id="results" hidden></section>
+</div></main>
+<footer><img src="assets/banana.svg" alt=""> Feito no hospício. Nenhum macaco foi ferido (ainda).</footer>
+
+<div class="bar" id="bar" hidden><div class="wrap" id="barIn"></div></div>
+
+<script>
+{
+/* ===== CONFIGURAÇÃO =====
+   Supabase: só a chave publicável (pública por design). Os códigos NÃO estão na página;
+   o servidor confere tudo e ninguém lê a tabela direto.                                   */
+const SB="https://arhzagmaselfmjmdkstt.supabase.co";
+const KEY="sb_publishable_zTqikOMD19w6ZWtYMqCnfg_4hjl6-02";
+/* GIF SLOTS: troque o arquivo aqui (ou deixe "" para usar o desenho padrão). */
+const GIF={
+  success:"assets/macaco", /* SLOT 2: tela de banana entregue (usa macaco.webm/.mp4, o mesmo do cabeçalho) */
+  denied:""                /* SLOT 3: ACESSO NEGADO. Vazio = macaco segurança desenhado. Para GIF, ponha "assets/arquivo.gif" */
+};
+const RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+/* SLOT 1 (cabeçalho) fica no HTML: procure "GIF SLOT 1". */
+
+const NAMES=["Antonio Janto","Baruí","Casa-Grande e Senzala","Diogo Ferreira Monteiro","Douglas Catarino Cirineu","Flávio Canedo Jr.?","GD (Gabriel Diogo)","Jean Varela","Lucas BFF do Lula (alcoólatra / trembolona / dislalia)","Lucas Camilo","Mano Mu","Mikatinha","Noia (Victor)","Oskiano","Paulinho Quinan","Pedrin","Pedro (+55 62 8149-0075)?","Pedro Thomé (+55 62 9859-1000)?","Pessimista (Rafael Tolini)","Ry","Skilo (por favor, não vote nele)","Sooths","Tulio Luz","Valdery Jr.?","Zozô (Thiago Zordan)","🤔 (+55 62 9813-1368)?"];
+const C=NAMES.map((n,i)=>({id:"c"+String(i+1).padStart(2,"0"),n}));
+const NAME=Object.fromEntries(C.map(c=>[c.id,c.n]));
+const N=C.length;
+const $=id=>document.getElementById(id);
+const h=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const k in props){if(k==="text")e.textContent=props[k];else if(k.startsWith("on"))e[k]=props[k];else if(k in e&&k!=="list")e[k]=props[k];else e.setAttribute(k,props[k])}for(const c of kids.flat())if(c!=null)e.append(c);return e};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim().replace(/[\s_]+/g,"-");
+const isPerm=r=>Array.isArray(r)&&r.length===N&&C.every(c=>r.includes(c.id));
+
+async function rpc(fn,args){
+  const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(args)});
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok){const e=new Error((j&&j.message)||("http "+r.status));e.code=(j&&j.message)||"";throw e}
+  return j}
+
+const S={mode:"gate",code:"",name:"",order:[],notes:{},open:{},openRes:{},prev:false,res:null,confirm:false,busy:false,msg:"",saved:false,justSent:false,focus:null};
+const dk=()=>"rdm-draft-"+norm(S.name);
+const saveDraft=()=>{try{localStorage.setItem(dk(),JSON.stringify({order:S.order,notes:S.notes}))}catch(e){}};
+
+function gifSlot(src,alt){if(!src)return null;
+if(/\.(gif|png|jpe?g|webp|svg)$/i.test(src))return h("img",{className:"gif",src,alt,loading:"lazy",decoding:"async",onerror:e=>e.target.remove()});
+const v=h("video",{className:"gif",muted:true,loop:true,playsInline:true,autoplay:!RM,poster:src+"-poster.jpg","aria-label":alt});v.setAttribute("muted","");v.setAttribute("playsinline","");
+v.append(h("source",{src:src+".webm",type:"video/webm"}),h("source",{src:src+".mp4",type:"video/mp4"}));return v}
+
+function move(id,to){const i=S.order.indexOf(id);if(i<0||to<0||to>=N||to===i)return;S.order.splice(i,1);S.order.splice(to,0,id);S.saved=false;S.justSent=false;saveDraft()}
+
+function rowFor(id,i){const n=NAME[id],pts=N-i;const li=h("li",{className:"row"+(i<15?" t15":i<20?" t20":"")});
+const sel=h("select",{className:"pos","aria-label":"Posição de "+n,onchange:e=>{move(id,+e.target.value);S.focus={id,k:"pos"};render()}});for(let p=0;p<N;p++)sel.append(h("option",{value:p,text:(p+1)+"º",selected:p===i}));
+const up=h("button",{className:"btn","aria-label":"Subir "+n,text:"▲",disabled:i===0,onclick:()=>{move(id,i-1);S.focus={id,k:"up"};render()}});
+const dn=h("button",{className:"btn","aria-label":"Descer "+n,text:"▼",disabled:i===N-1,onclick:()=>{move(id,i+1);S.focus={id,k:"dn"};render()}});
+const has=!!(S.notes[id]||"").trim();
+const ob=h("button",{className:"btn ob"+(has?" has":""),text:"Obs.","aria-expanded":String(!!S.open[id]),"aria-label":"Comentário sobre "+n,onclick:()=>{S.open[id]=!S.open[id];S.focus={id,k:"ta"};render()}});
+up.dataset.k="up";dn.dataset.k="dn";sel.dataset.k="pos";
+li.dataset.id=id;li.append(sel,h("span",{className:"nm",text:n},h("span",{className:"pts",text:pts+" pts"})),h("span",{className:"mv"},up,dn),ob);
+if(S.open[id]){const ta=h("textarea",{maxLength:500,placeholder:"Comentário sobre "+n+" (opcional)",value:S.notes[id]||"",oninput:e=>{S.notes[id]=e.target.value;S.saved=false;S.justSent=false;ob.classList.toggle("has",!!e.target.value.trim());saveDraft()}});ta.dataset.k="ta";li.append(ta)}
+return li}
+
+function renderVote(){const el=$("vote"),bar=$("barIn");el.replaceChildren();bar.replaceChildren();
+if(S.justSent){el.append(h("div",{className:"success",role:"status"},gifSlot(GIF.success,"Macaco comemorando com banana"),h("div",{},h("span",{className:"stamp ok-stamp"},h("img",{src:"assets/banana.svg",alt:""}),"BANANA ENTREGUE"),h("p",{text:"Seu voto está guardado. Só o diretor do hospício (Brócoli) vê o resultado. Quer mudar? Mexe na lista e joga de novo."}))))}
+const top=h("p",{className:"note"});
+if(S.prev)top.append(h("span",{className:"ok",text:"Você já votou, macaco."})," Pode mexer no que quiser e jogar a banana de novo. Vale sempre o último envio.");
+else top.append("A lista vem embaralhada, que nem a cabeça de vocês. Use ▲ ▼ ou escolha a posição no número. Obs. é pra fofoca (opcional).");
+el.append(top,h("ol",{className:"list"},...S.order.map((id,i)=>rowFor(id,i))));
+$("bar").hidden=false;
+if(S.confirm){bar.append(h("p",{text:S.prev?"Trocar a banana antiga por esta?":"Mandar esse voto pro hospício? Dá para mudar depois com o mesmo código."}),h("span",{style:"display:flex;gap:8px"},h("button",{className:"go alt",text:"Voltar",onclick:()=>{S.confirm=false;render()}}),h("button",{className:"go",text:S.busy?"Enviando...":"Confirmar",disabled:S.busy,onclick:submit})))}
+else bar.append(h("p",{text:S.msg||(S.saved?"Banana entregue! 🍌 Só o diretor do hospício (Brócoli) vê o resultado.":`Seu 1º lugar agora: ${NAME[S.order[0]]}.`)}),h("button",{className:"go",text:S.prev?"Jogar de novo 🍌":"Jogar a banana 🍌",onclick:()=>{S.msg="";S.confirm=true;render()}}))}
+
+async function submit(){if(S.busy)return;S.busy=true;render();
+try{const notes={};for(const c of C){const t=(S.notes[c.id]||"").trim();if(t)notes[c.id]=t.slice(0,500)}
+await rpc("submit_ballot",{code:S.code,ranking:[...S.order],comments:notes});
+S.prev=true;S.saved=true;S.justSent=true;S.msg="";try{localStorage.removeItem(dk())}catch(e){}window.scrollTo({top:0,behavior:"smooth"})}
+catch(e){S.msg=e.code==="bad_code"?"O código parou de valer. Sai e entra de novo.":e.code==="too_many_attempts"?"Muita carteirinha falsa tentando entrar. Espera uns minutos e tenta de novo.":"Não consegui enviar. Tenta de novo em instantes."}
+S.busy=false;S.confirm=false;render()}
+
+function tally(bs){const t=C.map(c=>({id:c.id,pts:0,sum:0,cm:[]}));const by=Object.fromEntries(t.map(x=>[x.id,x]));for(const b of bs){b.ranking.forEach((id,i)=>{by[id].pts+=N-i;by[id].sum+=i+1});const cm=b.comments||{};for(const id in cm)if(by[id]&&typeof cm[id]==="string")by[id].cm.push({who:b.name,t:cm[id]})}return t.sort((a,b)=>b.pts-a.pts||a.sum-b.sum||NAME[a.id].localeCompare(NAME[b.id]))}
+
+function renderResults(){const el=$("results");$("bar").hidden=true;const R=S.res;
+if(!R){el.replaceChildren(h("p",{className:"hint",text:"Carregando votos..."}));return}
+const vs=(R.ballots||[]).filter(b=>isPerm(b.ranking));const voters=R.voters||[];const nDone=voters.filter(v=>v.voted).length;const out=[];
+out.push(h("h2",{text:`${nDone} de ${voters.length} votaram`}),h("div",{className:"chips",style:"margin-bottom:12px"},...voters.map(v=>h("span",{className:"chip ink"+(v.voted?" on":""),text:(v.voted?"✓ ":"")+v.name}))),
+h("button",{className:"link",text:"Atualizar",onclick:loadResults}));
+if(!vs.length)out.push(h("p",{className:"hint",text:"Nenhum voto ainda."}));
+else{const t=tally(vs),max=vs.length*N;const ol=h("ol",{className:"res"});
+t.forEach((x,i)=>{if(i===15)ol.append(h("li",{className:"cut",text:"corte dos 15"}));if(i===20)ol.append(h("li",{className:"cut",text:"corte dos 20: daqui pra baixo, jaula"}));
+const avg=(x.sum/vs.length).toFixed(1).replace(".",",");const li=h("li",{className:"rrow"+(i<15?" t15":i<20?" t20":"")});const g=h("div",{className:"rtop"},h("span",{className:"rk",text:i+1}),h("span",{className:"nm",text:NAME[x.id]}),h("span",{className:"score",text:x.pts+" pts"}),h("div",{className:"track"},h("div",{className:"fill",style:`width:${(x.pts/max*100).toFixed(1)}%`})));
+const meta=h("div",{className:"meta"},h("span",{text:"posição média "+avg+"º"}));
+if(x.cm.length)meta.append(h("button",{className:"link",text:(S.openRes[x.id]?"esconder ":"ver ")+x.cm.length+(x.cm.length===1?" comentário":" comentários"),onclick:()=>{S.openRes[x.id]=!S.openRes[x.id];render()}}));
+g.append(meta);if(S.openRes[x.id]&&x.cm.length)g.append(h("ul",{className:"cmts"},...x.cm.map(c=>h("li",{},h("b",{text:c.who+": "}),c.t))));li.append(g);ol.append(li)});
+out.push(h("h2",{text:nDone===voters.length?"Ranking final":"Ranking parcial",style:"margin-top:18px"}),h("p",{className:"hint",text:"Pontos somados de todos os votos. Empate desempata pela melhor posição média."}),ol)}
+el.replaceChildren(...out)}
+
+async function loadResults(){try{const r=await rpc("get_results",{admin_code:S.code});if(!r){leave();return}S.res=r}catch(e){S.res={voters:[],ballots:[]};$("results").replaceChildren(h("p",{className:"note warn",text:"Não consegui carregar os votos. Tenta de novo."}));return}render()}
+
+function render(){$("gate").hidden=S.mode!=="gate";$("vote").hidden=S.mode!=="vote";$("results").hidden=S.mode!=="admin";
+const who=$("who");who.replaceChildren();if(S.mode!=="gate")who.append(S.mode==="admin"?"Sala do diretor do hospício. ":`Votando como ${S.name}. `,h("button",{className:"link",style:"color:inherit",text:"Sair da jaula",onclick:leave}));
+if(S.mode==="vote")renderVote();else if(S.mode==="admin")renderResults();else $("bar").hidden=true;
+if(S.focus){const f=S.focus;S.focus=null;const r=document.querySelector(`.row[data-id="${f.id}"]`);const t=r&&(r.querySelector(`[data-k="${f.k}"]`)||r.querySelector('[data-k="pos"]'));if(t){if(t.disabled)(r.querySelector('[data-k="up"]:not(:disabled),[data-k="dn"]:not(:disabled)')||t).focus();else t.focus()}}}
+
+function leave(){Object.assign(S,{mode:"gate",code:"",name:"",prev:false,res:null,confirm:false,msg:"",saved:false,justSent:false});$("code").value="";render()}
+
+function showDenied(){const dn=$("denied");const slot=$("deniedArt");
+if(GIF.denied&&!slot.dataset.done){slot.dataset.done="1";const im=gifSlot(GIF.denied,"Macaco segurança barrando a entrada");if(im){im.loading="eager";im.onload=()=>{slot.replaceChildren(im)}}}
+dn.hidden=false;dn.style.animation="none";void dn.offsetWidth;dn.style.animation=""}
+
+$("gform").onsubmit=async e=>{e.preventDefault();const msg=$("gmsg"),btn=$("enter");const code=norm($("code").value);if(!code){msg.textContent="Digite seu código.";return}
+btn.disabled=true;msg.textContent="Conferindo a carteirinha...";$("denied").hidden=true;
+const HINT="O Brócoli te mandou o código. Com ele você volta e muda o voto quando quiser.";
+try{const r=await rpc("check_code",{code});
+if(!r||!r.role){msg.textContent="";showDenied();return}
+msg.textContent=HINT;S.code=code;S.name=r.name||"";
+if(r.role==="admin"){S.mode="admin";S.res=null;render();await loadResults();return}
+S.order=shuffle(C.map(c=>c.id));S.notes={};S.open={};S.prev=false;S.saved=false;S.justSent=false;
+const b=await rpc("get_my_ballot",{code});
+if(b&&isPerm(b.ranking)){S.prev=true;S.order=[...b.ranking];S.notes={...(b.comments||{})};for(const id in S.notes)S.open[id]=true;S.saved=true}
+else{try{const dr=JSON.parse(localStorage.getItem(dk())||"null");if(dr&&isPerm(dr.order)){S.order=dr.order;S.notes=dr.notes||{}}}catch(e){}}
+S.mode="vote";render();window.scrollTo(0,0)}
+catch(err){msg.textContent=err.code==="too_many_attempts"?"Muita carteirinha falsa tentando entrar. Espera uns minutos e tenta de novo.":"Algo deu errado ao checar. Confere a internet e tenta de novo."}
+finally{btn.disabled=false}};
+
+if(RM)document.querySelectorAll("video").forEach(v=>{v.removeAttribute("autoplay");v.pause()});
+render();
+}
+</script>
+</body>
+</html>
