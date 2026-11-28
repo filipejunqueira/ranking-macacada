@@ -395,14 +395,13 @@ async function dlReport(R,kind,btn){const old=btn.textContent;btn.disabled=true;
 try{const cv=await drawReport(R);const jpg=await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error("blob")),"image/jpeg",.92));
 saveBlob(kind==="pdf"?await jpegToPdf(jpg):jpg,"ranking-macacada-dsn11."+kind);btn.textContent=old}
 catch(e){btn.textContent="Deu erro, tenta de novo"}finally{btn.disabled=false}}
-window.__drawReport=drawReport;
 
 function pubPanel(R,done,total){const box=h("div",{className:"note"}),row=(...k)=>h("span",{style:"display:flex;gap:8px;flex-wrap:wrap"},...k);
 if(R.published)box.append(h("p",{style:"margin:0 0 10px"},h("span",{className:"ok",text:"Resultado divulgado"}),` em ${dt(R.published_at)}. Está na primeira página pra todo mundo, e a votação está fechada.`),
 h("button",{className:"go alt",text:S.busy?"Escondendo...":"Esconder e reabrir votação",disabled:S.busy,onclick:()=>setPub(false)}));
 else if(S.confirmPub)box.append(h("p",{style:"margin:0 0 10px",text:`Divulgar agora? ${done} de ${total} votaram. Todo mundo vai ver na primeira página o ranking, os comentários e quem votou em quem, e a votação fecha.`}),
 row(h("button",{className:"go alt",text:"Voltar",onclick:()=>{S.confirmPub=false;render()}}),h("button",{className:"go",text:S.busy?"Divulgando...":"Confirmar divulgação",disabled:S.busy,onclick:()=>setPub(true)})));
-else box.append(h("p",{style:"margin:0 0 10px",text:"Quando a votação acabar, aperta aqui. Até lá ninguém vê nada além de você."}),h("button",{className:"go",text:"Divulgar resultado 📣",onclick:()=>{S.confirmPub=true;render()}}));
+else box.append(h("p",{style:"margin:0 0 10px",text:"Quando a votação acabar, aperta aqui. Até lá ninguém vê nada além de você."}),h("button",{className:"go",text:"Divulgar resultado 📣",onclick:()=>{S.confirmPub=true;S.pubMsg="";render()}}));
 if(S.pubMsg)box.append(h("p",{className:"hint",style:"margin:8px 0 0",text:S.pubMsg}));return box}
 async function setPub(on){if(S.busy)return;S.busy=true;S.pubMsg="";render();
 try{await rpc("set_published",{admin_code:S.code,publish:on});S.confirmPub=false;S.pubMsg=on?"Pronto, o resultado está na primeira página.":"Escondido. A votação está aberta de novo.";const r=await rpc("get_results",{admin_code:S.code});if(r)S.res=r;await loadPublic(true)}
@@ -417,7 +416,7 @@ if(!R){el.replaceChildren(h("p",{className:"hint",text:"Carregando votos..."}));
 const voters=R.voters||[],nDone=voters.filter(v=>v.voted).length;
 el.replaceChildren(pubPanel(R,nDone,voters.length),h("h2",{text:`${nDone} de ${voters.length} votaram`}),h("div",{className:"chips",style:"margin-bottom:12px"},...voters.map(v=>h("span",{className:"chip ink"+(v.voted?" on":""),text:(v.voted?"✓ ":"")+v.name}))),
 h("button",{className:"link",text:"Atualizar",onclick:loadResults}),
-h("h2",{text:nDone===voters.length?"Ranking final":"Ranking parcial",style:"margin-top:18px"}),h("p",{className:"hint",text:"Pontos somados de todos os votos. Empate desempata pela melhor posição média. É isso que todo mundo vai ver quando você divulgar."}),...report(R,"a"))}
+h("h2",{text:nDone===voters.length?"Ranking final":"Ranking parcial",style:"margin-top:18px"}),h("p",{className:"hint",text:"Pontos somados de todos os votos. Empate desempata pela melhor posição média. "+(R.published?"É isso que está na primeira página agora.":"É isso que todo mundo vai ver quando você divulgar.")}),...report(R,"a"))}
 
 async function loadResults(){try{const r=await rpc("get_results",{admin_code:S.code});if(!r){leave();return}S.res=r}catch(e){S.res={voters:[],ballots:[]};$("results").replaceChildren(h("p",{className:"note warn",text:"Não consegui carregar os votos. Tenta de novo."}));return}render()}
 
