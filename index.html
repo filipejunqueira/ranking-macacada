@@ -97,6 +97,16 @@ ol.list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .go{font:700 16px Rubik,sans-serif;padding:12px 20px;border-radius:10px;border:0;background:var(--ban);color:var(--banink);cursor:pointer;min-height:44px}
 .go.alt{background:transparent;color:var(--bandink);border:1px solid #5d8c79}
 .go:disabled{opacity:.5;cursor:default}
+.pend{margin-top:14px;padding:0}
+.pend summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:44px;font-weight:700}
+.pend summary::-webkit-details-marker{display:none}
+.pend summary::after{content:"▸";margin-left:auto;color:var(--mute);transition:transform .15s}
+.pend[open] summary::after{transform:rotate(90deg)}
+.pend summary:focus-visible{outline:3px solid var(--ban);outline-offset:2px;border-radius:12px}
+.pend .cnt{background:var(--coral);color:#fff;font-size:13px;padding:2px 9px;border-radius:99px}
+.pend .in{padding:0 14px 14px}
+.pend .chips{margin-top:4px}
+.pend .hint{margin:8px 0 0}
 h2{font-size:24px;line-height:1.1;letter-spacing:-.01em;margin:4px 0 12px}
 .res{display:grid;gap:6px;list-style:none;margin:0;padding:0}
 .rrow{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
@@ -165,6 +175,10 @@ footer img{width:22px;height:22px;vertical-align:middle}
 <p><span class="sr">Acesso negado. </span><b>Aqui não, macaco.</b> O segurança do Batuíra conferiu sua carteirinha e ela é falsa. Confere o código com o Brócoli e tenta de novo.</p>
 </div>
 </form>
+<details class="note pend" id="pend">
+<summary><span>🙈 Os idiotas que ainda não votaram</span><span class="cnt" id="pendCnt" hidden></span></summary>
+<div class="in" id="pendIn" aria-live="polite"><p class="hint">Contando os macacos...</p></div>
+</details>
 </section>
 <section id="vote" hidden></section>
 <section id="results" hidden></section>
@@ -267,7 +281,7 @@ const who=$("who");who.replaceChildren();if(S.mode!=="gate")who.append(S.mode===
 if(S.mode==="vote")renderVote();else if(S.mode==="admin")renderResults();else $("bar").hidden=true;
 if(S.focus){const f=S.focus;S.focus=null;const r=document.querySelector(`.row[data-id="${f.id}"]`);const t=r&&(r.querySelector(`[data-k="${f.k}"]`)||r.querySelector('[data-k="pos"]'));if(t){if(t.disabled)(r.querySelector('[data-k="up"]:not(:disabled),[data-k="dn"]:not(:disabled)')||t).focus();else t.focus()}}}
 
-function leave(){Object.assign(S,{mode:"gate",code:"",name:"",prev:false,res:null,confirm:false,msg:"",saved:false,justSent:false});$("code").value="";render()}
+function leave(){Object.assign(S,{mode:"gate",code:"",name:"",prev:false,res:null,confirm:false,msg:"",saved:false,justSent:false});$("code").value="";render();if($("pend").open)loadPending()}
 
 function showDenied(){const dn=$("denied"),v=$("deniedVid");
 dn.hidden=false;dn.style.animation="none";void dn.offsetWidth;dn.style.animation="";
@@ -287,6 +301,15 @@ else{try{const dr=JSON.parse(localStorage.getItem(dk())||"null");if(dr&&isPerm(d
 S.mode="vote";render();window.scrollTo(0,0)}
 catch(err){msg.textContent=err.code==="too_many_attempts"?"Muita carteirinha falsa tentando entrar. Espera uns minutos e tenta de novo.":"Algo deu errado ao checar. Confere a internet e tenta de novo."}
 finally{btn.disabled=false}};
+
+async function loadPending(){const box=$("pendIn"),cnt=$("pendCnt");
+try{const r=await rpc("get_pending_voters",{});const names=(r||[]).map(x=>x.name).filter(Boolean);
+cnt.textContent=String(names.length);cnt.hidden=false;
+if(!names.length){box.replaceChildren(h("p",{className:"hint",text:"Ninguém! Todo macaco já jogou a banana. 🍌"}));return}
+box.replaceChildren(h("div",{className:"chips"},...names.map(n=>h("span",{className:"chip ink",text:n}))),
+h("p",{className:"hint",text:names.length===1?"Só falta esse aí. Vai lá cobrar.":"Faltam "+names.length+" de 8. Vai lá cobrar."}))}
+catch(e){box.replaceChildren(h("p",{className:"hint",text:"Não deu pra contar os macacos agora. Fecha e abre de novo."}))}}
+$("pend").addEventListener("toggle",e=>{if(e.target.open)loadPending()});
 
 if(RM)document.querySelectorAll("video").forEach(v=>{v.removeAttribute("autoplay");v.pause()});
 render();
