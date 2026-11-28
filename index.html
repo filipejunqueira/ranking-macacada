@@ -109,7 +109,10 @@ h2{font-size:24px;line-height:1.1;letter-spacing:-.01em;margin:4px 0 12px}
 .success p{margin:0}
 .ok-stamp{color:var(--ok);border-color:var(--ok);font-size:clamp(20px,5vw,28px)}
 .ok-stamp img{width:1em;height:1em;vertical-align:-.12em;margin-right:4px}
-@media(max-width:480px){.success,.denied{grid-template-columns:1fr}.gif{width:100%}}
+@media(max-width:480px){.success{grid-template-columns:1fr}.gif{width:100%}}
+.denied{grid-template-columns:1fr}
+.gif.wide{width:100%;max-width:640px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 footer{padding:0 max(5vw,16px) 110px;text-align:center;color:var(--mute);font-size:13px}
 footer img{width:22px;height:22px;vertical-align:middle}
 </style>
@@ -137,20 +140,12 @@ footer img{width:22px;height:22px;vertical-align:middle}
 <button class="go" id="enter" type="submit">Entrar na jaula 🐒</button>
 <p class="hint" id="gmsg">O Brócoli te mandou o código. Com ele você volta e muda o voto quando quiser.</p>
 <div class="denied" id="denied" hidden role="alert">
-<!-- GIF SLOT 3: ACESSO NEGADO. O GIF vem de GIF.denied no script; o desenho abaixo é o reserva. -->
-<div id="deniedArt"><svg viewBox="0 0 160 190" aria-label="Macaco segurança de óculos escuros bloqueando a porta">
-<rect x="10" y="8" width="140" height="180" rx="6" fill="#6b4220"/><rect x="20" y="18" width="120" height="170" fill="#3a2412"/>
-<rect x="34" y="104" width="92" height="86" rx="18" fill="#1b1b1b"/>
-<text x="80" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="#ffd23f" font-family="sans-serif">SEGURANÇA</text>
-<circle cx="40" cy="70" r="16" fill="#6b4220"/><circle cx="120" cy="70" r="16" fill="#6b4220"/>
-<circle cx="80" cy="72" r="42" fill="#8b5a2b"/><ellipse cx="80" cy="86" rx="32" ry="26" fill="#f2c894"/>
-<rect x="50" y="58" width="26" height="14" rx="4" fill="#111"/><rect x="84" y="58" width="26" height="14" rx="4" fill="#111"/><rect x="74" y="62" width="12" height="4" fill="#111"/>
-<path d="M66 100q14-8 28 0" stroke="#3a1a10" stroke-width="4" fill="none" stroke-linecap="round"/>
-<path d="M30 132q50-18 100 0q-6 16-50 18q-44-2-50-18z" fill="#8b5a2b"/>
-<path d="M44 134q36 14 72 0" stroke="#6b4220" stroke-width="3" fill="none"/>
-</svg></div>
-<div><span class="stamp">ACESSO NEGADO</span>
-<p><b>Aqui não, macaco.</b> O segurança do Batuíra conferiu sua carteirinha e ela é falsa. Confere o código com o Brócoli e tenta de novo.</p></div>
+<!-- GIF SLOT 3: ACESSO NEGADO (gorila segurança; o neon do vídeo já diz ACESSO NEGADO) -->
+<video id="deniedVid" class="gif wide" muted loop playsinline preload="none" poster="assets/gorila-seguranca-poster.jpg" width="640" height="360" aria-label="Gorila segurança barrando a entrada embaixo do neon ACESSO NEGADO">
+<source src="assets/gorila-seguranca.webm" type="video/webm">
+<source src="assets/gorila-seguranca.mp4" type="video/mp4">
+</video>
+<p><span class="sr">Acesso negado. </span><b>Aqui não, macaco.</b> O segurança do Batuíra conferiu sua carteirinha e ela é falsa. Confere o código com o Brócoli e tenta de novo.</p>
 </div>
 </form>
 </section>
@@ -170,9 +165,9 @@ const SB="https://arhzagmaselfmjmdkstt.supabase.co";
 const KEY="sb_publishable_zTqikOMD19w6ZWtYMqCnfg_4hjl6-02";
 /* GIF SLOTS: troque o arquivo aqui (ou deixe "" para usar o desenho padrão). */
 const GIF={
-  success:"assets/macaco", /* SLOT 2: tela de banana entregue (usa macaco.webm/.mp4, o mesmo do cabeçalho) */
-  denied:""                /* SLOT 3: ACESSO NEGADO. Vazio = macaco segurança desenhado. Para GIF, ponha "assets/arquivo.gif" */
+  success:"assets/orangotango" /* SLOT 2: tela de banana entregue (usa orangotango.webm/.mp4/-poster.jpg) */
 };
+/* SLOT 3 (ACESSO NEGADO) fica no HTML: procure "GIF SLOT 3". */
 const RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
 /* SLOT 1 (cabeçalho) fica no HTML: procure "GIF SLOT 1". */
 
@@ -257,9 +252,9 @@ if(S.focus){const f=S.focus;S.focus=null;const r=document.querySelector(`.row[da
 
 function leave(){Object.assign(S,{mode:"gate",code:"",name:"",prev:false,res:null,confirm:false,msg:"",saved:false,justSent:false});$("code").value="";render()}
 
-function showDenied(){const dn=$("denied");const slot=$("deniedArt");
-if(GIF.denied&&!slot.dataset.done){slot.dataset.done="1";const im=gifSlot(GIF.denied,"Macaco segurança barrando a entrada");if(im){im.loading="eager";im.onload=()=>{slot.replaceChildren(im)}}}
-dn.hidden=false;dn.style.animation="none";void dn.offsetWidth;dn.style.animation=""}
+function showDenied(){const dn=$("denied"),v=$("deniedVid");
+dn.hidden=false;dn.style.animation="none";void dn.offsetWidth;dn.style.animation="";
+if(v&&!RM){try{v.currentTime=0}catch(e){}const p=v.play();if(p&&p.catch)p.catch(()=>{})}}
 
 $("gform").onsubmit=async e=>{e.preventDefault();const msg=$("gmsg"),btn=$("enter");const code=norm($("code").value);if(!code){msg.textContent="Digite seu código.";return}
 btn.disabled=true;msg.textContent="Conferindo a carteirinha...";$("denied").hidden=true;
