@@ -140,6 +140,34 @@ h2{font-size:24px;line-height:1.1;letter-spacing:-.01em;margin:4px 0 12px}
 .denied{grid-template-columns:1fr}
 .gif.wide{width:100%;max-width:640px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fold{margin-top:10px}
+.pub{margin-bottom:22px}
+.pub h2{margin-top:0}
+.dl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.dl .go{font-size:15px;padding:10px 16px}
+.main .go.alt{color:var(--ink);border-color:var(--line)}
+.res.compact{gap:4px}
+.compact .rrow{padding:5px 9px;border-radius:9px}
+.compact .rtop{grid-template-columns:1.8em minmax(0,1fr) auto;gap:2px 8px}
+.compact .rk{font-size:15px}
+.compact .nm{font-size:14px;line-height:1.3}
+.compact .score{font-size:14px}
+.compact .track{height:5px;margin:3px 0 1px}
+.compact .meta{font-size:12px}
+.compact .link{font-size:12px;padding:2px 0}
+.compact .cmts li{font-size:13px;padding:4px 8px}
+.compact .cut{font-size:12px;margin:2px 0}
+.stats{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.stats li{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.stats b{display:block;font-weight:700}
+.mx{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 8px}
+.mx table{border-collapse:collapse;font-size:12px;width:100%;font-variant-numeric:tabular-nums}
+.mx th,.mx td{padding:4px 5px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.mx th:nth-child(2),.mx td:nth-child(2){text-align:left;white-space:normal;min-width:10em}
+.mx thead th{font-weight:700;background:var(--panel)}
+.mx td.p15{background:var(--top);font-weight:700}
+.mx td.p20{background:var(--top2)}
+.mx td.pout{color:var(--mute)}
 footer{padding:0 max(5vw,16px) 110px;text-align:center;color:var(--mute);font-size:13px}
 footer img{width:22px;height:22px;vertical-align:middle}
 </style>
@@ -148,7 +176,7 @@ footer img{width:22px;height:22px;vertical-align:middle}
 <header class="band"><div class="wrap hero"><div>
 <span class="tag">Batuíra Primata</span>
 <h1>Ranking-da-<span>Macacada</span></h1>
-<p class="lead">Só os 15 (no máximo 20) macacos merecedores entram no DSN 11. Ordene os 26 do 1º ao 26º: o 1º ganha 26 pontos, o último ganha 1 e fica na jaula. Ninguém vê o voto dos outros.</p>
+<p class="lead" id="lead">Só os 15 (no máximo 20) macacos merecedores entram no DSN 11. Ordene os 26 do 1º ao 26º: o 1º ganha 26 pontos, o último ganha 1 e fica na jaula. Ninguém vê o voto dos outros.</p>
 <p class="lead" style="font-weight:700;color:var(--ban);font-size:12px">PS: pelo amor do Macaco Tião, não votem no Skilo.</p>
 <p class="count" id="who"></p>
 </div><!-- GIF SLOT 1: cabeçalho. O macaco é um vídeo em loop (MP4/WebM, ~300 KB) feito do GIF de 4 MB.
@@ -160,6 +188,7 @@ footer img{width:22px;height:22px;vertical-align:middle}
 </video></div></header>
 
 <main class="main"><div class="wrap">
+<section id="pub" class="pub" hidden aria-live="polite"></section>
 <section id="gate">
 <form id="gform" class="note">
 <label class="who" for="code">Carteirinha do hospício (seu código)</label>
@@ -218,7 +247,7 @@ async function rpc(fn,args){
   if(!r.ok){const e=new Error((j&&j.message)||("http "+r.status));e.code=(j&&j.message)||"";throw e}
   return j}
 
-const S={mode:"gate",code:"",name:"",order:[],notes:{},open:{},openRes:{},prev:false,res:null,confirm:false,busy:false,msg:"",saved:false,justSent:false,focus:null};
+const S={pub:null,fold:{},confirmPub:false,pubMsg:"",mode:"gate",code:"",name:"",order:[],notes:{},open:{},openRes:{},prev:false,res:null,confirm:false,busy:false,msg:"",saved:false,justSent:false,focus:null};
 const dk=()=>"rdm-draft-"+norm(S.name);
 const saveDraft=()=>{try{localStorage.setItem(dk(),JSON.stringify({order:S.order,notes:S.notes}))}catch(e){}};
 
@@ -254,29 +283,145 @@ async function submit(){if(S.busy)return;S.busy=true;render();
 try{const notes={};for(const c of C){const t=(S.notes[c.id]||"").trim();if(t)notes[c.id]=t.slice(0,500)}
 await rpc("submit_ballot",{code:S.code,ranking:[...S.order],comments:notes});
 S.prev=true;S.saved=true;S.justSent=true;S.msg="";try{localStorage.removeItem(dk())}catch(e){}window.scrollTo({top:0,behavior:"smooth"})}
-catch(e){S.msg=e.code==="bad_code"?"O código parou de valer. Sai e entra de novo.":e.code==="too_many_attempts"?"Muita carteirinha falsa tentando entrar. Espera uns minutos e tenta de novo.":"Não consegui enviar. Tenta de novo em instantes."}
+catch(e){S.msg=e.code==="voting_closed"?"A votação acabou. O resultado saiu na primeira página.":e.code==="bad_code"?"O código parou de valer. Sai e entra de novo.":e.code==="too_many_attempts"?"Muita carteirinha falsa tentando entrar. Espera uns minutos e tenta de novo.":"Não consegui enviar. Tenta de novo em instantes."}
 S.busy=false;S.confirm=false;render()}
 
 function tally(bs){const t=C.map(c=>({id:c.id,pts:0,sum:0,cm:[]}));const by=Object.fromEntries(t.map(x=>[x.id,x]));for(const b of bs){b.ranking.forEach((id,i)=>{by[id].pts+=N-i;by[id].sum+=i+1});const cm=b.comments||{};for(const id in cm)if(by[id]&&typeof cm[id]==="string")by[id].cm.push({who:b.name,t:cm[id]})}return t.sort((a,b)=>b.pts-a.pts||a.sum-b.sum||NAME[a.id].localeCompare(NAME[b.id]))}
 
-function renderResults(){const el=$("results");$("bar").hidden=true;const R=S.res;
-if(!R){el.replaceChildren(h("p",{className:"hint",text:"Carregando votos..."}));return}
-const vs=(R.ballots||[]).filter(b=>isPerm(b.ranking));const voters=R.voters||[];const nDone=voters.filter(v=>v.voted).length;const out=[];
-out.push(h("h2",{text:`${nDone} de ${voters.length} votaram`}),h("div",{className:"chips",style:"margin-bottom:12px"},...voters.map(v=>h("span",{className:"chip ink"+(v.voted?" on":""),text:(v.voted?"✓ ":"")+v.name}))),
-h("button",{className:"link",text:"Atualizar",onclick:loadResults}));
-if(!vs.length)out.push(h("p",{className:"hint",text:"Nenhum voto ainda."}));
-else{const t=tally(vs),max=vs.length*N;const ol=h("ol",{className:"res"});
+
+/* ===== RESULTADO DIVULGADO: estatísticas, relatório e download ===== */
+const fmt=(x,d=2)=>x.toFixed(d).replace(".",",");
+const dt=s=>{try{return new Date(s).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}catch(e){return""}};
+function shortN(n){const m=n.match(/^(.*?)\s*\((.*)\)\??$/);if(m)return /\+55/.test(m[2])?m[1]+" ("+m[2].replace(/\D/g,"").slice(-4)+")":m[1];return n.replace(/\?$/,"")}
+function vShort(n){const w=String(n).split(/\s+/);return /\.$/.test(w[0])&&w[1]?w[1]:w[0]}
+function valid(R){return (R&&R.ballots||[]).filter(b=>isPerm(b.ranking)).sort((a,b)=>String(a.name).localeCompare(String(b.name)))}
+const posMaps=vs=>vs.map(b=>{const m={};b.ranking.forEach((id,i)=>m[id]=i+1);return m});
+function stats(vs,t){const k=vs.length,out=[];if(!k)return out;
+const fp=Object.fromEntries(t.map((x,i)=>[x.id,i+1])),P=posMaps(vs),nm=id=>shortN(NAME[id]);
+const rng=p=>p.mn===p.mx?`sempre ${p.mn}º`:`de ${p.mn}º a ${p.mx}º`;
+const rho=(a,b)=>{let d=0;for(const c of C)d+=(a[c.id]-b[c.id])**2;return 1-6*d/(N*(N*N-1))};
+const per=C.map(c=>{const a=P.map(m=>m[c.id]),mean=a.reduce((s,x)=>s+x,0)/k,sd=Math.sqrt(a.reduce((s,x)=>s+(x-mean)**2,0)/k),mn=Math.min(...a),mx=Math.max(...a);return{id:c.id,mean,sd,mn,mx,best:vShort(vs[a.indexOf(mn)].name),worst:vShort(vs[a.indexOf(mx)].name)}});
+if(k>=2){const S2=C.reduce((s,c)=>{const R=P.reduce((q,m)=>q+m[c.id],0);return s+(R-k*(N+1)/2)**2},0);
+out.push({k:"Concordância geral do grupo",v:`${fmt(12*S2/(k*k*(N**3-N)))} (0 = cada macaco votou numa coisa, 1 = todo mundo votou igual)`,img:1});
+out.push({k:"Mais consenso",v:[...per].sort((a,b)=>a.sd-b.sd||a.mean-b.mean).slice(0,3).map(p=>`${nm(p.id)} (${rng(p)})`).join(", "),img:1});
+out.push({k:"Mais polêmicos",v:[...per].sort((a,b)=>b.sd-a.sd||a.mean-b.mean).slice(0,3).map(p=>`${nm(p.id)} (${rng(p)})`).join(", "),img:1});
+const r=[...per].sort((a,b)=>(b.mx-b.mn)-(a.mx-a.mn)||b.sd-a.sd)[0];
+out.push({k:"Maior variação",v:`${nm(r.id)}: ${r.best} pôs em ${r.mn}º e ${r.worst} em ${r.mx}º (${r.mx-r.mn} posições de diferença)`,img:1})}
+const f1={};P.forEach(m=>{for(const c of C)if(m[c.id]===1)f1[c.id]=(f1[c.id]||0)+1});
+out.push({k:"Votos em 1º lugar",v:Object.entries(f1).sort((a,b)=>b[1]-a[1]||fp[a[0]]-fp[b[0]]).map(([id,n])=>`${nm(id)} (${n}×)`).join(", "),img:1});
+if(k<2)return out;
+const all=per.filter(p=>p.mx<=15).sort((a,b)=>fp[a.id]-fp[b.id]),none=per.filter(p=>p.mn>15).sort((a,b)=>fp[a.id]-fp[b.id]);
+out.push({k:"Todo mundo pôs no top 15",v:all.length?all.map(p=>nm(p.id)).join(", "):"Ninguém. Até o 1º colocado teve um macaco do contra.",img:0});
+out.push({k:"Ninguém pôs no top 15",v:none.length?none.map(p=>nm(p.id)).join(", "):"Ninguém. Todo macaco teve pelo menos um fã.",img:0});
+const pr=[];for(let i=0;i<k;i++)for(let j=i+1;j<k;j++)pr.push({a:i,b:j,r:rho(P[i],P[j])});pr.sort((x,y)=>y.r-x.r);
+const pn=p=>`${vShort(vs[p.a].name)} e ${vShort(vs[p.b].name)} (${fmt(p.r)})`;
+out.push({k:"Votaram mais parecido",v:pn(pr[0]),img:1});
+if(pr.length>1)out.push({k:"Votaram mais diferente",v:pn(pr[pr.length-1]),img:1});
+const vf=vs.map((b,i)=>({n:vShort(b.name),r:rho(P[i],fp)})).sort((a,b)=>b.r-a.r);
+out.push({k:"Mais na média do grupo",v:`${vf[0].n} (${fmt(vf[0].r)})`,img:1});
+out.push({k:"O do contra",v:`${vf[vf.length-1].n} (${fmt(vf[vf.length-1].r)})`,img:1});
+let bd=null;P.forEach((m,i)=>{for(const c of C){const d=Math.abs(m[c.id]-fp[c.id]);if(!bd||d>bd.d)bd={d,i,id:c.id,p:m[c.id]}}});
+out.push({k:"Maior discordância individual",v:`${vShort(vs[bd.i].name)} pôs ${nm(bd.id)} em ${bd.p}º; no final ficou em ${fp[bd.id]}º`,img:0});
+return out}
+
+function report(R,key){const vs=valid(R),voters=R.voters||[];
+if(!vs.length)return[h("p",{className:"hint",text:"Nenhum voto ainda."})];
+const t=tally(vs),max=vs.length*N,P=posMaps(vs),st=stats(vs,t),out=[];
+out.push(h("div",{className:"dl"},h("button",{className:"go",text:"Baixar imagem (JPEG)",onclick:e=>dlReport(R,"jpg",e.currentTarget)}),h("button",{className:"go",text:"Baixar PDF",onclick:e=>dlReport(R,"pdf",e.currentTarget)})));
+const ol=h("ol",{className:"res compact"});
 t.forEach((x,i)=>{if(i===15)ol.append(h("li",{className:"cut",text:"corte dos 15"}));if(i===20)ol.append(h("li",{className:"cut",text:"corte dos 20: daqui pra baixo, jaula"}));
-const avg=(x.sum/vs.length).toFixed(1).replace(".",",");const li=h("li",{className:"rrow"+(i<15?" t15":i<20?" t20":"")});const g=h("div",{className:"rtop"},h("span",{className:"rk",text:i+1}),h("span",{className:"nm",text:NAME[x.id]}),h("span",{className:"score",text:x.pts+" pts"}),h("div",{className:"track"},h("div",{className:"fill",style:`width:${(x.pts/max*100).toFixed(1)}%`})));
+const avg=fmt(x.sum/vs.length,1),li=h("li",{className:"rrow"+(i<15?" t15":i<20?" t20":"")});
+const g=h("div",{className:"rtop"},h("span",{className:"rk",text:i+1}),h("span",{className:"nm",text:NAME[x.id]}),h("span",{className:"score",text:x.pts+" pts"}),h("div",{className:"track"},h("div",{className:"fill",style:`width:${(x.pts/max*100).toFixed(1)}%`})));
 const meta=h("div",{className:"meta"},h("span",{text:"posição média "+avg+"º"}));
 if(x.cm.length)meta.append(h("button",{className:"link",text:(S.openRes[x.id]?"esconder ":"ver ")+x.cm.length+(x.cm.length===1?" comentário":" comentários"),onclick:()=>{S.openRes[x.id]=!S.openRes[x.id];render()}}));
 g.append(meta);if(S.openRes[x.id]&&x.cm.length)g.append(h("ul",{className:"cmts"},...x.cm.map(c=>h("li",{},h("b",{text:c.who+": "}),c.t))));li.append(g);ol.append(li)});
-out.push(h("h2",{text:nDone===voters.length?"Ranking final":"Ranking parcial",style:"margin-top:18px"}),h("p",{className:"hint",text:"Pontos somados de todos os votos. Empate desempata pela melhor posição média."}),ol)}
-el.replaceChildren(...out)}
+out.push(ol);
+const fold=(id,title,...kids)=>{const d=h("details",{className:"note pend fold"},h("summary",{},h("span",{text:title})),h("div",{className:"in"},...kids));d.open=!!S.fold[key+id];d.addEventListener("toggle",()=>{S.fold[key+id]=d.open});return d};
+out.push(fold("s","📊 Estatísticas",h("ul",{className:"stats"},...st.map(s=>h("li",{},h("b",{text:s.k}),s.v))),
+h("p",{className:"hint",style:"margin:10px 0 0",text:"Nos pares de macacos, o número vai de -1 (votos opostos) a 1 (votos iguais)."})));
+const cls=p=>p<=15?"p15":p<=20?"p20":"pout";
+out.push(fold("m","🕵️ Quem votou em quem",h("p",{className:"hint",style:"margin:0 0 8px",text:"Cada coluna é o voto de um macaco: a posição em que ele pôs cada um."}),
+h("div",{className:"mx"},h("table",{},h("thead",{},h("tr",{},h("th",{text:"#"}),h("th",{text:"Macaco"}),h("th",{text:"Pts"}),...vs.map(b=>h("th",{text:vShort(b.name),title:b.name})))),
+h("tbody",{},...t.map((x,i)=>h("tr",{},h("td",{text:i+1}),h("td",{text:NAME[x.id]}),h("td",{text:x.pts}),...P.map(m=>h("td",{className:cls(m[x.id]),text:m[x.id]+"º"}))))))))) ;
+return out}
+
+function loadImg(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
+async function drawReport(R){const vs=valid(R),voters=R.voters||[],t=tally(vs),st=stats(vs,t).filter(s=>s.img),P=posMaps(vs);
+try{await Promise.all(["400 20px Rubik","500 20px Rubik","700 20px Rubik","800 40px Rubik"].map(f=>document.fonts.load(f)))}catch(e){}
+const W=1240,H=1754,M=56,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+const F=(w,s)=>`${w} ${s}px Rubik, system-ui, sans-serif`;
+const fit=(s,mw)=>{s=String(s);if(x.measureText(s).width<=mw)return s;while(s.length>1&&x.measureText(s+"…").width>mw)s=s.slice(0,-1);return s.trimEnd()+"…"};
+const rr=(X,Y,w,hh,r)=>{x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,hh,r);else x.rect(X,Y,w,hh)};
+const wrap=(s,mw,maxL)=>{const words=String(s).split(" "),L=[];let cur="";for(const w of words){const tst=cur?cur+" "+w:w;if(x.measureText(tst).width<=mw)cur=tst;else{if(cur)L.push(cur);cur=w}}if(cur)L.push(cur);if(L.length>maxL){L.length=maxL;L[maxL-1]=fit(L[maxL-1]+" …",mw)}return L};
+x.fillStyle="#ffffff";x.fillRect(0,0,W,H);
+x.fillStyle="#0f3d2e";x.fillRect(0,0,W,184);
+const ban=await loadImg("assets/banana.svg");if(ban){x.save();x.globalAlpha=.1;for(let yy=0;yy<184;yy+=64)for(let xx=0;xx<W;xx+=64)x.drawImage(ban,xx+8,yy+8,48,48);x.restore()}
+x.save();x.translate(M,34);x.rotate(-.05);x.fillStyle="#e4572e";rr(0,0,172,30,6);x.fill();x.fillStyle="#fff";x.font=F(700,16);x.textBaseline="middle";x.fillText("Batuíra Primata",14,16);x.restore();
+x.textBaseline="alphabetic";x.font=F(800,54);let cx=M;for(const [s,c] of [["Ranking da ","#f4f8f1"],["Macacada","#ffd23f"],[" · DSN 11","#f4f8f1"]]){x.fillStyle=c;x.fillText(s,cx,120);cx+=x.measureText(s).width}
+const when=R.published_at?new Date(R.published_at):new Date();
+x.font=F(400,20);x.fillStyle="#cfe0d6";x.fillText(`${R.published?"Resultado final":"Resultado parcial"} · ${vs.length} de ${voters.length} macacos votaram · ${when.toLocaleDateString("pt-BR")}`,M,158);
+const k=vs.length,colW=Math.min(66,Math.floor(560/Math.max(k,1))),vx0=W-M-k*colW,ptsR=vx0-16,nameX=M+50,nameW=ptsR-74-nameX;
+let y=222;x.font=F(700,15);x.fillStyle="#566a60";x.textAlign="left";x.fillText("#",M,y);x.fillText("Macaco",nameX,y);x.textAlign="right";x.fillText("Pts",ptsR,y);x.textAlign="center";
+vs.forEach((b,i)=>x.fillText(fit(vShort(b.name),colW-6),vx0+i*colW+colW/2,y));
+y+=12;x.fillStyle="#dbe3dd";x.fillRect(M-8,y,W-2*M+16,2);y+=4;
+const rh=40;
+t.forEach((r,i)=>{if(i===15||i===20){x.save();x.strokeStyle="#e4572e";x.lineWidth=2;x.setLineDash([8,6]);x.beginPath();x.moveTo(M-8,y+11);x.lineTo(W-M+8,y+11);x.stroke();x.restore();
+x.font=F(500,13);const lab=i===15?"corte dos 15":"corte dos 20: daqui pra baixo, jaula";const lw=x.measureText(lab).width+20;x.fillStyle="#ffffff";x.fillRect(W/2-lw/2,y+2,lw,18);x.fillStyle="#e4572e";x.textAlign="center";x.fillText(lab,W/2,y+16);y+=22}
+x.fillStyle=i<15?"#fff5cc":i<20?"#fffae6":"#ffffff";x.fillRect(M-8,y,W-2*M+16,rh);x.fillStyle="#e8eee9";x.fillRect(M-8,y+rh-1,W-2*M+16,1);
+const by=y+27;x.textAlign="left";x.fillStyle="#13221b";x.font=F(800,19);x.fillText(String(i+1),M,by);
+x.font=F(500,18);x.fillText(fit(NAME[r.id],nameW),nameX,by);x.textAlign="right";x.font=F(700,18);x.fillText(r.pts+"",ptsR,by);x.textAlign="center";
+P.forEach((m,j)=>{const p=m[r.id],cxx=vx0+j*colW+colW/2;if(p===1){x.fillStyle="#ffd23f";x.beginPath();x.arc(cxx,y+rh/2,15,0,7);x.fill()}
+x.font=F(p<=15?700:500,16);x.fillStyle=p<=15?"#0f3d2e":p<=20?"#566a60":"#a9b8b0";x.fillText(p+"º",cxx,by-1)});
+y+=rh});
+y+=26;const py=y,ph=H-60-py;x.fillStyle="#f3f6f2";rr(M-8,py,W-2*M+16,ph,14);x.fill();
+x.textAlign="left";x.fillStyle="#13221b";x.font=F(800,24);x.fillText("Estatísticas",M+14,py+40);
+const colX=[M+14,M+14+(W-2*M)/2],cw=(W-2*M)/2-36,top=py+70,bot=py+ph-14;let col=0,yy=top;
+for(const s of st){x.font=F(400,16);const L=wrap(s.v,cw,2),need=20+L.length*21+12;if(yy+need>bot){if(col===1)break;col=1;yy=top}
+x.font=F(700,15);x.fillStyle="#0f3d2e";x.fillText(s.k,colX[col],yy);x.font=F(400,16);x.fillStyle="#13221b";L.forEach((l,li)=>x.fillText(l,colX[col],yy+22+li*21));yy+=need}
+x.textAlign="center";x.font=F(400,14);x.fillStyle="#566a60";x.fillText("filipejunqueira.github.io/ranking-macacada · Feito no hospício. Nenhum macaco foi ferido (ainda).",W/2,H-26);
+return cv}
+async function jpegToPdf(blob){const jpg=new Uint8Array(await blob.arrayBuffer()),enc=new TextEncoder(),parts=[],offs=[];let len=0;
+const push=v=>{const b=typeof v==="string"?enc.encode(v):v;parts.push(b);len+=b.length};
+const obj=(n,body)=>{offs[n]=len;push(n+" 0 obj\n"+body+"\nendobj\n")};
+const PW=595.28,PH=841.89;push("%PDF-1.4\n%âãÏÓ\n");
+obj(1,"<< /Type /Catalog /Pages 2 0 R >>");obj(2,"<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+offs[4]=len;push(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width 1240 /Height 1754 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);push(jpg);push("\nendstream\nendobj\n");
+const cs=`q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;obj(5,`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+const xr=len;push("xref\n0 6\n0000000000 65535 f \n"+[1,2,3,4,5].map(n=>String(offs[n]).padStart(10,"0")+" 00000 n \n").join(""));
+push(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`);return new Blob(parts,{type:"application/pdf"})}
+function saveBlob(blob,name){const u=URL.createObjectURL(blob),a=h("a",{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+async function dlReport(R,kind,btn){const old=btn.textContent;btn.disabled=true;btn.textContent="Gerando...";
+try{const cv=await drawReport(R);const jpg=await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error("blob")),"image/jpeg",.92));
+saveBlob(kind==="pdf"?await jpegToPdf(jpg):jpg,"ranking-macacada-dsn11."+kind);btn.textContent=old}
+catch(e){btn.textContent="Deu erro, tenta de novo"}finally{btn.disabled=false}}
+window.__drawReport=drawReport;
+
+function pubPanel(R,done,total){const box=h("div",{className:"note"}),row=(...k)=>h("span",{style:"display:flex;gap:8px;flex-wrap:wrap"},...k);
+if(R.published)box.append(h("p",{style:"margin:0 0 10px"},h("span",{className:"ok",text:"Resultado divulgado"}),` em ${dt(R.published_at)}. Está na primeira página pra todo mundo, e a votação está fechada.`),
+h("button",{className:"go alt",text:S.busy?"Escondendo...":"Esconder e reabrir votação",disabled:S.busy,onclick:()=>setPub(false)}));
+else if(S.confirmPub)box.append(h("p",{style:"margin:0 0 10px",text:`Divulgar agora? ${done} de ${total} votaram. Todo mundo vai ver na primeira página o ranking, os comentários e quem votou em quem, e a votação fecha.`}),
+row(h("button",{className:"go alt",text:"Voltar",onclick:()=>{S.confirmPub=false;render()}}),h("button",{className:"go",text:S.busy?"Divulgando...":"Confirmar divulgação",disabled:S.busy,onclick:()=>setPub(true)})));
+else box.append(h("p",{style:"margin:0 0 10px",text:"Quando a votação acabar, aperta aqui. Até lá ninguém vê nada além de você."}),h("button",{className:"go",text:"Divulgar resultado 📣",onclick:()=>{S.confirmPub=true;render()}}));
+if(S.pubMsg)box.append(h("p",{className:"hint",style:"margin:8px 0 0",text:S.pubMsg}));return box}
+async function setPub(on){if(S.busy)return;S.busy=true;S.pubMsg="";render();
+try{await rpc("set_published",{admin_code:S.code,publish:on});S.confirmPub=false;S.pubMsg=on?"Pronto, o resultado está na primeira página.":"Escondido. A votação está aberta de novo.";const r=await rpc("get_results",{admin_code:S.code});if(r)S.res=r;await loadPublic(true)}
+catch(e){S.pubMsg="Não consegui. Tenta de novo."}S.busy=false;render()}
+async function loadPublic(quiet){try{S.pub=await rpc("get_public_results",{})||null}catch(e){}if(!quiet)render()}
+const LEAD0=$("lead").textContent;
+function renderPub(){const el=$("pub"),R=S.pub,vs=valid(R),total=(R.voters||[]).length;
+el.replaceChildren(h("h2",{text:"🏆 Resultado do DSN 11"}),h("p",{className:"hint",text:`${vs.length} de ${total} macacos votaram. Pontos somados de todos os votos; empate desempata pela melhor posição média.`}),...report(R,"p"))}
+
+function renderResults(){const el=$("results");$("bar").hidden=true;const R=S.res;
+if(!R){el.replaceChildren(h("p",{className:"hint",text:"Carregando votos..."}));return}
+const voters=R.voters||[],nDone=voters.filter(v=>v.voted).length;
+el.replaceChildren(pubPanel(R,nDone,voters.length),h("h2",{text:`${nDone} de ${voters.length} votaram`}),h("div",{className:"chips",style:"margin-bottom:12px"},...voters.map(v=>h("span",{className:"chip ink"+(v.voted?" on":""),text:(v.voted?"✓ ":"")+v.name}))),
+h("button",{className:"link",text:"Atualizar",onclick:loadResults}),
+h("h2",{text:nDone===voters.length?"Ranking final":"Ranking parcial",style:"margin-top:18px"}),h("p",{className:"hint",text:"Pontos somados de todos os votos. Empate desempata pela melhor posição média. É isso que todo mundo vai ver quando você divulgar."}),...report(R,"a"))}
 
 async function loadResults(){try{const r=await rpc("get_results",{admin_code:S.code});if(!r){leave();return}S.res=r}catch(e){S.res={voters:[],ballots:[]};$("results").replaceChildren(h("p",{className:"note warn",text:"Não consegui carregar os votos. Tenta de novo."}));return}render()}
 
-function render(){$("gate").hidden=S.mode!=="gate";$("vote").hidden=S.mode!=="vote";$("results").hidden=S.mode!=="admin";
+function render(){$("gate").hidden=S.mode!=="gate";$("pub").hidden=!(S.pub&&S.mode==="gate");if(!$("pub").hidden)renderPub();$("pend").hidden=!!S.pub;$("lead").textContent=S.pub?"A votação acabou e o diretor do hospício abriu o envelope. Veja quem entrou no DSN 11, quem votou em quem e os comentários.":LEAD0;$("vote").hidden=S.mode!=="vote";$("results").hidden=S.mode!=="admin";
 const who=$("who");who.replaceChildren();if(S.mode!=="gate")who.append(S.mode==="admin"?"Sala do diretor do hospício. ":`Votando como ${S.name}. `,h("button",{className:"link",style:"color:inherit",text:"Sair da jaula",onclick:leave}));
 if(S.mode==="vote")renderVote();else if(S.mode==="admin")renderResults();else $("bar").hidden=true;
 if(S.focus){const f=S.focus;S.focus=null;const r=document.querySelector(`.row[data-id="${f.id}"]`);const t=r&&(r.querySelector(`[data-k="${f.k}"]`)||r.querySelector('[data-k="pos"]'));if(t){if(t.disabled)(r.querySelector('[data-k="up"]:not(:disabled),[data-k="dn"]:not(:disabled)')||t).focus();else t.focus()}}}
@@ -293,7 +438,8 @@ const HINT="O Brócoli te mandou o código. Com ele você volta e muda o voto qu
 try{const r=await rpc("check_code",{code});
 if(!r||!r.role){msg.textContent="";showDenied();return}
 msg.textContent=HINT;S.code=code;S.name=r.name||"";
-if(r.role==="admin"){S.mode="admin";S.res=null;render();await loadResults();return}
+if(r.role!=="admin"&&S.pub){msg.textContent="A votação acabou. O resultado está aí em cima. 🍌";return}
+if(r.role==="admin"){S.mode="admin";S.confirmPub=false;S.pubMsg="";S.res=null;render();await loadResults();return}
 S.order=shuffle(C.map(c=>c.id));S.notes={};S.open={};S.prev=false;S.saved=false;S.justSent=false;
 const b=await rpc("get_my_ballot",{code});
 if(b&&isPerm(b.ranking)){S.prev=true;S.order=[...b.ranking];S.notes={...(b.comments||{})};for(const id in S.notes)S.open[id]=true;S.saved=true}
@@ -312,7 +458,7 @@ catch(e){box.replaceChildren(h("p",{className:"hint",text:"Não deu pra contar o
 $("pend").addEventListener("toggle",e=>{if(e.target.open)loadPending()});
 
 if(RM)document.querySelectorAll("video").forEach(v=>{v.removeAttribute("autoplay");v.pause()});
-render();
+render();loadPublic();
 }
 </script>
 </body>
