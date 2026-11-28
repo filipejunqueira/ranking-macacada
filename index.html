@@ -22,6 +22,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1611);--ink:light-dark(#13221b,#ecf3ee);--mute:light-dark(#566a60,#9db3a7);--band:#0f3d2e;--bandink:#f4f8f1;--ban:#ffd23f;--banink:#2a2100;--panel:light-dark(#f3f6f2,#13241c);--line:light-dark(#dbe3dd,#25392f);--top:light-dark(#fff5cc,#2b2a10);--top2:light-dark(#fffae6,#1d2214);--coral:#e4572e;--ok:light-dark(#1d7a4c,#5fd39a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;margin:0;overflow-x:clip}
 .band{position:relative;isolation:isolate;background:var(--band);color:var(--bandink);padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:24px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:760px;margin:0 auto}
