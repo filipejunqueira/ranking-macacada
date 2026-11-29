@@ -112,6 +112,8 @@ h2{font-size:24px;line-height:1.1;letter-spacing:-.01em;margin:4px 0 12px}
 .rrow{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .rrow.t15{background:var(--top)}
 .rrow.t20{background:var(--top2)}
+.rrow.gone{opacity:.6}
+.tag{font-size:11px;font-weight:600;color:var(--coral);border:1px solid var(--coral);border-radius:999px;padding:0 7px;margin-left:6px;white-space:nowrap}
 .rtop{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:baseline}
 .rk{font-weight:800;font-size:20px}
 .score{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -295,6 +297,10 @@ const dt=s=>{try{return new Date(s).toLocaleString("pt-BR",{day:"2-digit",month:
 function shortN(n){const m=n.match(/^(.*?)\s*\((.*)\)\??$/);if(m)return /\+55/.test(m[2])&&!/\s/.test(m[1])?m[1]+" ("+m[2].replace(/\D/g,"").slice(-4)+")":m[1];return n.replace(/\?$/,"")}
 function vShort(n){const w=String(n).split(/\s+/);return /\.$/.test(w[0])&&w[1]?w[1]:w[0]}
 function valid(R){return (R&&R.ballots||[]).filter(b=>isPerm(b.ranking)).sort((a,b)=>String(a.name).localeCompare(String(b.name)))}
+const GONE="provavelmente não virão";
+/* Cortes já descontam os 8 macacos que estão no grupo: 15 - 8 = 7 e 20 - 8 = 12. */
+const CUT=[7,12],CL=["corte dos 15 (7 + os 8 do grupo)","corte dos 20 (12 + os 8 do grupo): daqui pra baixo, jaula"];
+function split(R,t){const ex=new Set(R&&R.excluded||[]),mb=new Set(R&&R.maybe||[]),inn=t.filter(x=>!ex.has(x.id)),out=t.filter(x=>ex.has(x.id));return{t:[...inn,...out],n:inn.length,gone:ex,lab:id=>NAME[id]+(mb.has(id)?" ?":"")}}
 const posMaps=vs=>vs.map(b=>{const m={};b.ranking.forEach((id,i)=>m[id]=i+1);return m});
 function stats(vs,t){const k=vs.length,out=[];if(!k)return out;
 const fp=Object.fromEntries(t.map((x,i)=>[x.id,i+1])),P=posMaps(vs),nm=id=>shortN(NAME[id]);
@@ -326,12 +332,12 @@ return out}
 
 function report(R,key){const vs=valid(R),voters=R.voters||[];
 if(!vs.length)return[h("p",{className:"hint",text:"Nenhum voto ainda."})];
-const t=tally(vs),max=vs.length*N,P=posMaps(vs),st=stats(vs,t),out=[];
+const tAll=tally(vs),{t,n,gone,lab}=split(R,tAll),max=vs.length*N,P=posMaps(vs),st=stats(vs,tAll),out=[];
 out.push(h("div",{className:"dl"},h("button",{className:"go",text:"Baixar imagem (JPEG)",onclick:e=>dlReport(R,"jpg",e.currentTarget)}),h("button",{className:"go",text:"Baixar PDF",onclick:e=>dlReport(R,"pdf",e.currentTarget)})));
 const ol=h("ol",{className:"res compact"});
-t.forEach((x,i)=>{if(i===15)ol.append(h("li",{className:"cut",text:"corte dos 15"}));if(i===20)ol.append(h("li",{className:"cut",text:"corte dos 20: daqui pra baixo, jaula"}));
-const avg=fmt(x.sum/vs.length,1),li=h("li",{className:"rrow"+(i<15?" t15":i<20?" t20":"")});
-const g=h("div",{className:"rtop"},h("span",{className:"rk",text:i+1}),h("span",{className:"nm",text:NAME[x.id]}),h("span",{className:"score",text:x.pts+" pts"}),h("div",{className:"track"},h("div",{className:"fill",style:`width:${(x.pts/max*100).toFixed(1)}%`})));
+t.forEach((x,i)=>{if(i<n&&i===CUT[0])ol.append(h("li",{className:"cut",text:CL[0]}));if(i<n&&i===CUT[1])ol.append(h("li",{className:"cut",text:CL[1]}));if(i===n)ol.append(h("li",{className:"cut",text:GONE}));
+const g0=gone.has(x.id),avg=fmt(x.sum/vs.length,1),li=h("li",{className:"rrow"+(g0?" gone":i<CUT[0]?" t15":i<CUT[1]?" t20":"")});
+const g=h("div",{className:"rtop"},h("span",{className:"rk",text:i+1}),h("span",{className:"nm"},lab(x.id),g0?h("span",{className:"tag",text:GONE}):null),h("span",{className:"score",text:x.pts+" pts"}),h("div",{className:"track"},h("div",{className:"fill",style:`width:${(x.pts/max*100).toFixed(1)}%`})));
 const meta=h("div",{className:"meta"},h("span",{text:"posição média "+avg+"º"}));
 if(x.cm.length)meta.append(h("button",{className:"link",text:(S.openRes[x.id]?"esconder ":"ver ")+x.cm.length+(x.cm.length===1?" comentário":" comentários"),onclick:()=>{S.openRes[x.id]=!S.openRes[x.id];render()}}));
 g.append(meta);if(S.openRes[x.id]&&x.cm.length)g.append(h("ul",{className:"cmts"},...x.cm.map(c=>h("li",{},h("b",{text:c.who+": "}),c.t))));li.append(g);ol.append(li)});
@@ -342,11 +348,11 @@ h("p",{className:"hint",style:"margin:10px 0 0",text:"Nos pares de macacos, o n�
 const cls=p=>p<=15?"p15":p<=20?"p20":"pout";
 out.push(fold("m","🕵️ Quem votou em quem",h("p",{className:"hint",style:"margin:0 0 8px",text:"Cada coluna é o voto de um macaco: a posição em que ele pôs cada um."}),
 h("div",{className:"mx"},h("table",{},h("thead",{},h("tr",{},h("th",{text:"#"}),h("th",{text:"Macaco"}),h("th",{text:"Pts"}),...vs.map(b=>h("th",{text:vShort(b.name),title:b.name})))),
-h("tbody",{},...t.map((x,i)=>h("tr",{},h("td",{text:i+1}),h("td",{text:NAME[x.id]}),h("td",{text:x.pts}),...P.map(m=>h("td",{className:cls(m[x.id]),text:m[x.id]+"º"}))))))))) ;
+h("tbody",{},...t.map((x,i)=>h("tr",{style:gone.has(x.id)?"opacity:.6":""},h("td",{text:i+1}),h("td",{text:lab(x.id)+(gone.has(x.id)?" ("+GONE+")":"")}),h("td",{text:x.pts}),...P.map(m=>h("td",{className:cls(m[x.id]),text:m[x.id]+"º"}))))))))) ;
 return out}
 
 function loadImg(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
-async function drawReport(R){const vs=valid(R),voters=R.voters||[],t=tally(vs),st=stats(vs,t).filter(s=>s.img),P=posMaps(vs);
+async function drawReport(R){const vs=valid(R),voters=R.voters||[],tAll=tally(vs),{t,n,gone,lab}=split(R,tAll),st=stats(vs,tAll).filter(s=>s.img),P=posMaps(vs);
 try{await Promise.all(["400 20px Rubik","500 20px Rubik","700 20px Rubik","800 40px Rubik"].map(f=>document.fonts.load(f)))}catch(e){}
 const W=1240,H=1754,M=56,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
 const F=(w,s)=>`${w} ${s}px Rubik, system-ui, sans-serif`;
@@ -365,14 +371,14 @@ let y=222;x.font=F(700,15);x.fillStyle="#566a60";x.textAlign="left";x.fillText("
 vs.forEach((b,i)=>x.fillText(fit(vShort(b.name),colW-6),vx0+i*colW+colW/2,y));
 y+=12;x.fillStyle="#dbe3dd";x.fillRect(M-8,y,W-2*M+16,2);y+=4;
 const rh=38;
-t.forEach((r,i)=>{if(i===15||i===20){x.save();x.strokeStyle="#e4572e";x.lineWidth=2;x.setLineDash([8,6]);x.beginPath();x.moveTo(M-8,y+11);x.lineTo(W-M+8,y+11);x.stroke();x.restore();
-x.font=F(500,13);const lab=i===15?"corte dos 15":"corte dos 20: daqui pra baixo, jaula";const lw=x.measureText(lab).width+20;x.fillStyle="#ffffff";x.fillRect(W/2-lw/2,y+2,lw,18);x.fillStyle="#e4572e";x.textAlign="center";x.fillText(lab,W/2,y+16);y+=22}
-x.fillStyle=i<15?"#fff5cc":i<20?"#fffae6":"#ffffff";x.fillRect(M-8,y,W-2*M+16,rh);x.fillStyle="#e8eee9";x.fillRect(M-8,y+rh-1,W-2*M+16,1);
+t.forEach((r,i)=>{if((i<n&&(i===CUT[0]||i===CUT[1]))||(i===n&&n<t.length)){x.save();x.strokeStyle="#e4572e";x.lineWidth=2;x.setLineDash([8,6]);x.beginPath();x.moveTo(M-8,y+11);x.lineTo(W-M+8,y+11);x.stroke();x.restore();
+x.font=F(500,13);const cl=i===n?GONE:i===CUT[0]?CL[0]:CL[1];const lw=x.measureText(cl).width+20;x.fillStyle="#ffffff";x.fillRect(W/2-lw/2,y+2,lw,18);x.fillStyle="#e4572e";x.textAlign="center";x.fillText(cl,W/2,y+16);y+=22}
+const g0=gone.has(r.id);x.globalAlpha=g0?.55:1;x.fillStyle=g0?"#ffffff":i<CUT[0]?"#fff5cc":i<CUT[1]?"#fffae6":"#ffffff";x.fillRect(M-8,y,W-2*M+16,rh);x.fillStyle="#e8eee9";x.fillRect(M-8,y+rh-1,W-2*M+16,1);
 const by=y+26;x.textAlign="left";x.fillStyle="#13221b";x.font=F(800,19);x.fillText(String(i+1),M,by);
-x.font=F(500,18);x.fillText(fit(NAME[r.id],nameW),nameX,by);x.textAlign="right";x.font=F(700,18);x.fillText(r.pts+"",ptsR,by);x.textAlign="center";
+x.font=F(500,18);x.fillText(fit(lab(r.id),nameW),nameX,by);x.textAlign="right";x.font=F(700,18);x.fillText(r.pts+"",ptsR,by);x.textAlign="center";
 P.forEach((m,j)=>{const p=m[r.id],cxx=vx0+j*colW+colW/2;if(p===1){x.fillStyle="#ffd23f";x.beginPath();x.arc(cxx,y+rh/2,14,0,7);x.fill()}
 x.font=F(p<=15?700:500,16);x.fillStyle=p<=15?"#0f3d2e":p<=20?"#566a60":"#a9b8b0";x.fillText(p+"º",cxx,by-1)});
-y+=rh});
+x.globalAlpha=1;y+=rh});
 y+=26;const py=y,ph=H-60-py;x.fillStyle="#f3f6f2";rr(M-8,py,W-2*M+16,ph,14);x.fill();
 x.textAlign="left";x.fillStyle="#13221b";x.font=F(800,24);x.fillText("Estatísticas",M+14,py+40);
 const colX=[M+14,M+14+(W-2*M)/2],cw=(W-2*M)/2-36,top=py+68,bot=py+ph-8;let col=0,yy=top;
